@@ -1,0 +1,30 @@
+use anchor_lang::prelude::*;
+
+#[account]
+#[derive(InitSpace)]
+pub struct Config {
+    pub admin: Pubkey, // backend's settle authority
+    pub bump: u8,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct BattleState {
+    pub battle_id: [u8; 16], // matches battles.battle_id
+    pub scene: u8,           // 0 = Bridge, 1 = Dungeon
+    pub player_a: Pubkey,
+    pub player_b: Option<Pubkey>,
+    pub wager_lamports: u64,
+    pub status: BattleStatus,
+    pub winner: Option<Pubkey>,
+    pub deadline_unix: i64,
+    pub bump: u8,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, PartialEq, InitSpace)]
+pub enum BattleStatus {
+    Waiting,
+    Ready,
+    Resolved,
+    Refunded,
+}

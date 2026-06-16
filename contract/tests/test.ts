@@ -1,0 +1,125 @@
+import { describe, it, before } from "mocha";
+import { expect } from "chai";
+import {
+  Keypair,
+  PublicKey,
+  SystemProgram,
+  Transaction,
+  TransactionInstruction,
+  LAMPORTS_PER_SOL,
+} from "@solana/web3.js";
+import { LiteSVM } from "litesvm";
+import * as fs from "fs";
+import * as path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+describe("Latch Contract - LiteSVM", () => {
+  const PROGRAM_ID = new PublicKey(
+    "o9Lk74U8rkWA9WBn8mfQWyCEzg7M5PA217dKVRm8NZk",
+  );
+  let svm: LiteSVM;
+  let deployer: Keypair;
+  let admin: Keypair;
+  let playerA: Keypair;
+
+  before(() => {
+    svm = new LiteSVM();
+    deployer = Keypair.generate();
+    admin = Keypair.generate();
+    playerA = Keypair.generate();
+
+    svm.airdrop(deployer.publicKey, BigInt(10 * LAMPORTS_PER_SOL));
+    svm.airdrop(playerA.publicKey, BigInt(10 * LAMPORTS_PER_SOL));
+
+    const programBytes = fs.readFileSync(
+      path.join(__dirname, "../target/deploy/contract.so"),
+    );
+    svm.addProgram(PROGRAM_ID, programBytes);
+  });
+
+  describe("initialize", () => {
+    it("initializes config account", () => {
+      const [configPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("config"), deployer.publicKey.toBuffer()],
+        PROGRAM_ID,
+      );
+
+      const data = Buffer.alloc(8 + 32);
+      data.set([175, 175, 109, 31, 13, 152, 155, 237], 0);
+      admin.publicKey.toBuffer().copy(data, 8);
+
+      const ix = new TransactionInstruction({
+        keys: [
+          { pubkey: configPda, isSigner: false, isWritable: true },
+          { pubkey: deployer.publicKey, isSigner: true, isWritable: true },
+          {
+            pubkey: SystemProgram.programId,
+            isSigner: false,
+            isWritable: false,
+          },
+        ],
+        programId: PROGRAM_ID,
+        data,
+      });
+
+      const tx = new Transaction().add(ix);
+      tx.recentBlockhash = svm.latestBlockhash();
+      tx.sign(deployer);
+      
+      svm.sendTransaction(tx);
+    });
+  });
+
+  describe("create_battle", () => {
+    it("creates battle and transfers wager", () => {
+      const battleId = Buffer.from([
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+      ]);
+      const [battleStatePda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("battle_state"), battleId],
+        PROGRAM_ID,
+      );
+      const [vaultPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("vault"), battleId],
+        PROGRAM_ID,
+      );
+
+      const data = Buffer.alloc(41);
+      data.set([2, 249, 54, 216, 42, 99, 187, 102], 0);
+      battleId.copy(data, 8);
+      data.writeUInt8(0, 24);
+      data.writeBigUInt64LE(BigInt(LAMPORTS_PER_SOL), 25);
+      data.writeBigInt64LE(BigInt(Math.floor(Date.now() / 1000) + 3600), 33);
+
+      const ix = new TransactionInstruction({
+        keys: [
+          { pubkey: playerA.publicKey, isSigner: true, isWritable: true },
+          { pubkey: battleStatePda, isSigner: false, isWritable: true },
+          { pubkey: vaultPda, isSigner: false, isWritable: true },
+          {
+            pubkey: SystemProgram.programId,
+            isSigner: false,
+            isWritable: false,
+          },
+        ],
+        programId: PROGRAM_ID,
+        data,
+      });
+
+      const tx = new Transaction().add(ix);
+      tx.recentBlockhash = svm.latestBlockhash();
+      tx.sign(playerA);
+      
+      svm.sendTransaction(tx);
+      
+      const battleAccount = svm.getAccount(battleStatePda);
+      expect(battleAccount).to.not.be.null;
+      
+      const vaultBalance = svm.getBalance(vaultPda);
+      expect(Number(vaultBalance)).to.equal(LAMPORTS_PER_SOL);
+    });
+  });
+});
