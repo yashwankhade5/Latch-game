@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-declare_id!("o9Lk74U8rkWA9WBn8mfQWyCEzg7M5PA217dKVRm8NZk");
+declare_id!("EjhoLdwKGbvpp3ydY8nSFq89r4aJBswUeaXWZXX5tW8b");
 
 pub mod instructions;
 pub mod state;
@@ -26,5 +26,12 @@ pub mod contract {
     ) -> Result<()> {
         ctx.accounts
             .create_battle(battle_id, scene, wager_lamports, deadline_unix, &ctx.bumps)
+    }
+       pub fn join_battle(
+        ctx: Context<JoinBattle>,
+        battle_id: [u8; 16],
+    ) -> Result<()> {
+        ctx.accounts
+            .join_battle(battle_id)
     }
 }

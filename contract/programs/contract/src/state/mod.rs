@@ -28,3 +28,12 @@ pub enum BattleStatus {
     Resolved,
     Refunded,
 }
+
+
+#[error_code]
+pub enum MyError {
+    #[msg("Battle is not waiting for players")]
+    BattleNotWaiting,
+    #[msg("Battle expired")]
+    BattleExpired,
+}

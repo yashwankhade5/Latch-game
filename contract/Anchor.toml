@@ -6,10 +6,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-contract = "o9Lk74U8rkWA9WBn8mfQWyCEzg7M5PA217dKVRm8NZk"
-
-[registry]
-url = "https://api.apr.dev"
+contract = "EjhoLdwKGbvpp3ydY8nSFq89r4aJBswUeaXWZXX5tW8b"
 
 [provider]
 cluster = "localnet"
@@ -17,3 +14,5 @@ wallet = "~/.config/solana/id.json"
 
 [scripts]
 test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
+
+[hooks]
