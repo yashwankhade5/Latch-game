@@ -34,4 +34,11 @@ pub mod contract {
         ctx.accounts
             .join_battle(battle_id)
     }
+       pub fn settle_battle(
+        ctx: Context<SettleBattle>,
+        battle_id: [u8; 16],
+    ) -> Result<()> {
+        ctx.accounts
+            .settle_battle(battle_id,ctx.bumps.vault)
+    }
 }

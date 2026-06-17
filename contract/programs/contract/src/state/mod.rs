@@ -36,4 +36,8 @@ pub enum MyError {
     BattleNotWaiting,
     #[msg("Battle expired")]
     BattleExpired,
+    #[msg("Not a Live match")]
+    BattleNotReady,
+    #[msg("Winner dont match player")]
+    WinnerAccountNotPlayer,
 }

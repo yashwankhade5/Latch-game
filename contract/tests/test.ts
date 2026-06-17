@@ -1,5 +1,8 @@
 import { describe, it, before } from "mocha";
 import { expect } from "chai";
+import * as anchor from "@coral-xyz/anchor";
+import { Program } from "@coral-xyz/anchor";
+import { Contract } from "../target/types/contract";
 import {
   Keypair,
   PublicKey,
@@ -13,26 +16,38 @@ import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
 
 describe("Latch Contract - LiteSVM", () => {
-  const PROGRAM_ID = new PublicKey(
-    "o9Lk74U8rkWA9WBn8mfQWyCEzg7M5PA217dKVRm8NZk",
-  );
+
+const provider = anchor.AnchorProvider.env();
+  anchor.setProvider(provider);
+
+  const program = anchor.workspace.Contract as Program<Contract>;
+  const connection = provider.connection;
+
+  const PROGRAM_ID = program.programId
+
+  // const PROGRAM_ID = new PublicKey(
+  //   "o9Lk74U8rkWA9WBn8mfQWyCEzg7M5PA217dKVRm8NZk",
+  // );
   let svm: LiteSVM;
   let deployer: Keypair;
   let admin: Keypair;
   let playerA: Keypair;
+  let playerB: Keypair;
 
   before(() => {
     svm = new LiteSVM();
     deployer = Keypair.generate();
     admin = Keypair.generate();
     playerA = Keypair.generate();
+    playerB = Keypair.generate();
 
     svm.airdrop(deployer.publicKey, BigInt(10 * LAMPORTS_PER_SOL));
     svm.airdrop(playerA.publicKey, BigInt(10 * LAMPORTS_PER_SOL));
+    svm.airdrop(playerB.publicKey, BigInt(10 * LAMPORTS_PER_SOL));
 
     const programBytes = fs.readFileSync(
       path.join(__dirname, "../target/deploy/contract.so"),
@@ -120,6 +135,33 @@ describe("Latch Contract - LiteSVM", () => {
       
       const vaultBalance = svm.getBalance(vaultPda);
       expect(Number(vaultBalance)).to.equal(LAMPORTS_PER_SOL);
+    });
+  });
+  describe("Join Battle", () => {
+    it("player b join battle", async () => {
+      const battleId = Buffer.from([
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+      ]);
+      const [battleStatePda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("battle_state"), battleId],
+        PROGRAM_ID,
+      );
+      const [vaultPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from("vault"), battleId],
+        PROGRAM_ID,
+      );
+
+const ix = await program.methods.joinBattle([...battleId]).accounts({
+  playerB:playerB.publicKey,
+}).instruction()
+
+
+ const tx = new Transaction().add(ix);
+      tx.recentBlockhash = svm.latestBlockhash();
+      tx.sign(playerB);
+      
+      svm.sendTransaction(tx);
+    
     });
   });
 });

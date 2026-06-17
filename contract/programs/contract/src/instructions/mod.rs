@@ -6,3 +6,6 @@ pub use init_config::*;
 pub mod join_battle;
 
 pub use join_battle::*;
+pub mod settle;
+
+pub use settle::*;
