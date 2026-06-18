@@ -25,7 +25,7 @@ const provider = anchor.AnchorProvider.env();
   anchor.setProvider(provider);
 
   const program = anchor.workspace.Contract as Program<Contract>;
-  const connection = provider.connection;
+  // const connection = provider.connection;
 
   const PROGRAM_ID = program.programId
 
@@ -139,6 +139,7 @@ const provider = anchor.AnchorProvider.env();
   });
   describe("Join Battle", () => {
     it("player b join battle", async () => {
+      
       const battleId = Buffer.from([
         1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
       ]);
@@ -150,17 +151,28 @@ const provider = anchor.AnchorProvider.env();
         [Buffer.from("vault"), battleId],
         PROGRAM_ID,
       );
-
-const ix = await program.methods.joinBattle([...battleId]).accounts({
+const vaultBalance1 = svm.getBalance(vaultPda)
+      console.log(vaultBalance1)
+const ix = await program.methods.joinBattle([...battleId]).accountsPartial({
   playerB:playerB.publicKey,
-}).instruction()
+  vault:vaultPda,
+  battleState:battleStatePda,
+  
+  
+}).transaction()
 
 
- const tx = new Transaction().add(ix);
+ const tx = ix
       tx.recentBlockhash = svm.latestBlockhash();
       tx.sign(playerB);
       
-      svm.sendTransaction(tx);
+      let sim = svm.sendTransaction(tx);
+   console.log(JSON.stringify(sim, null, 2));
+
+      const vaultBalance = svm.getBalance(vaultPda)
+      console.log(vaultBalance)
+      //  expect(Number(vaultBalance)).to.equal(2*LAMPORTS_PER_SOL);
+
     
     });
   });
