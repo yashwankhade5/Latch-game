@@ -9,7 +9,8 @@ use anchor_lang::system_program::{transfer, Transfer};
 pub struct SettleBattle<'info> {
     pub config: Account<'info, Config>,
 
-    #[account(mut)]
+    #[account(mut,
+    address = config.admin)]
     admin: Signer<'info>,
 
     #[account(
@@ -25,6 +26,7 @@ pub winner: SystemAccount<'info>,
         mut,
         seeds = [b"vault", battle_id.as_ref()],
         bump,
+        
         
     )]
     pub vault: SystemAccount<'info>,

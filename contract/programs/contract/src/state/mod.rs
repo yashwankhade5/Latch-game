@@ -41,4 +41,8 @@ pub enum MyError {
     BattleNotReady,
     #[msg("Winner dont match player")]
     WinnerAccountNotPlayer,
+    #[msg("this account is not  player of this battle")]
+    AccountNotPlayer,
+    #[msg("Match is concluded")]
+    BattleConcluded,
 }

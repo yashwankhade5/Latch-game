@@ -9,3 +9,6 @@ pub use join_battle::*;
 pub mod settle;
 
 pub use settle::*;
+pub mod claim_timeout;
+
+pub use claim_timeout::*;
