@@ -9,8 +9,7 @@ use anchor_lang::system_program::{transfer, Transfer};
 pub struct SettleBattle<'info> {
     pub config: Account<'info, Config>,
 
-    #[account(mut,
-    address =config.admin)]
+    #[account(mut)]
     admin: Signer<'info>,
 
     #[account(
@@ -19,6 +18,8 @@ pub struct SettleBattle<'info> {
         bump
     )]
     pub battle_state: Account<'info, BattleState>,
+
+    #[account(mut)]
 pub winner: SystemAccount<'info>,
     #[account(
         mut,
@@ -45,7 +46,8 @@ impl<'info> SettleBattle<'info> {
         );
         self.battle_state.winner = Some(self.winner.key());
         self.battle_state.status = BattleStatus::Resolved;
-        let signer_seeds: &[&[&[u8]]] = &[&[b"vault", battle_id.as_ref(), &[vault_bump]]];
+        let bump =[vault_bump];
+        let signer_seeds: &[&[&[u8]]] = &[&[b"vault", battle_id.as_ref(), &bump]];
 
         // transfer wager sol from player a to vault
         let cpi_context = CpiContext::new(
@@ -57,7 +59,7 @@ impl<'info> SettleBattle<'info> {
         )
         .with_signer(signer_seeds);
 
-        transfer(cpi_context, self.vault.lamports())?;
+        transfer(cpi_context, 2*self.battle_state.wager_lamports);
 
         msg!("Reward is given to winner");
 

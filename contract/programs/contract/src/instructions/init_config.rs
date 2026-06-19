@@ -6,7 +6,7 @@ pub struct InitConfig<'info> {
     #[account(
         init,
         payer = deployer,
-        space = Config::INIT_SPACE,
+        space = 8+Config::INIT_SPACE,
         seeds = [b"config", deployer.key().as_ref()],
         bump
     )]
@@ -18,10 +18,12 @@ pub struct InitConfig<'info> {
 
 impl<'info> InitConfig<'info> {
     pub fn init_config(&mut self, admin: Pubkey, bumps: &InitConfigBumps) -> Result<()> {
+       
         self.config.set_inner(Config {
             admin,
             bump: bumps.config,
         });
+        
 
         Ok(())
     }
