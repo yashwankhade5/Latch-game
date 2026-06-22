@@ -13,6 +13,7 @@ pub struct BattleState {
     pub battle_id: [u8; 16], // matches battles.battle_id
     pub scene: u8,           // 0 = Bridge, 1 = Dungeon
     pub player_a: Pubkey,
+
     pub player_b: Option<Pubkey>,
     pub wager_lamports: u64,
     pub status: BattleStatus,
@@ -40,4 +41,8 @@ pub enum MyError {
     BattleNotReady,
     #[msg("Winner dont match player")]
     WinnerAccountNotPlayer,
+    #[msg("this account is not  player of this battle")]
+    AccountNotPlayer,
+    #[msg("Match is concluded")]
+    BattleConcluded,
 }

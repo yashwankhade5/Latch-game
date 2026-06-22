@@ -41,4 +41,11 @@ pub mod contract {
         ctx.accounts
             .settle_battle(battle_id,ctx.bumps.vault)
     }
+       pub fn claim_timeout(
+        ctx: Context<ClaimTimeOut>,
+        battle_id: [u8; 16],
+    ) -> Result<()> {
+        ctx.accounts
+            .claim_timeout(battle_id,ctx.bumps.vault)
+    }
 }

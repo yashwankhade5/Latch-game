@@ -33,7 +33,7 @@ impl<'info> JoinBattle<'info> {
         battle_id: [u8; 16],
     ) -> Result<()> {
 
-        require!(self.battle_state.status != BattleStatus::Waiting,MyError::BattleNotWaiting);
+        require!(self.battle_state.status == BattleStatus::Waiting,MyError::BattleNotWaiting);
         require!(Clock::get()?.unix_timestamp < self.battle_state.deadline_unix,MyError::BattleExpired);
        self.battle_state.player_b =Some(self.player_b.key());
        self.battle_state.status=BattleStatus::Ready;

@@ -12,7 +12,7 @@ pub struct CreateBattle<'info> {
     #[account(
         init,
         payer = player_a,
-        space = BattleState::INIT_SPACE,
+        space = 8+ BattleState::INIT_SPACE,
         seeds = [b"battle_state", battle_id.as_ref()],
         bump
     )]
