@@ -123,7 +123,7 @@ describe("Latch Contract - LiteSVM", () => {
 
   before(async () => {
     // Use the declared program ID from Anchor.toml / declare_id!
-    PROGRAM_ID = "EjhoLdwKGbvpp3ydY8nSFq89r4aJBswUeaXWZXX5tW8b";
+    PROGRAM_ID = "4FJan3Nun52hmTp1JGFcLMZ3LHmp9pNDehWW91GKnsvD";
 
     svm = new LiteSVM();
     deployer = await generateKeyPairSigner();

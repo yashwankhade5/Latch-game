@@ -6,7 +6,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-contract = "EjhoLdwKGbvpp3ydY8nSFq89r4aJBswUeaXWZXX5tW8b"
+contract = "4FJan3Nun52hmTp1JGFcLMZ3LHmp9pNDehWW91GKnsvD"
 
 [provider]
 cluster = "localnet"
