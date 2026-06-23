@@ -21,12 +21,8 @@ custom-panic = []
 
 
 [dependencies]
-anchor-lang = "0.32.1"
-
-[dev-dependencies]
-solana-program-test = "1.18"
-solana-sdk = "1.18"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+anchor-lang = { version = "0.32.1", features = ["init-if-needed"] }
+ephemeral-rollups-sdk = { version = "0.14.4", features = ["anchor-compat"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

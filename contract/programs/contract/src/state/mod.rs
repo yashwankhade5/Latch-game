@@ -30,6 +30,28 @@ pub enum BattleStatus {
     Refunded,
 }
 
+#[account]
+#[derive(InitSpace)]
+pub struct GameUpdates {
+    pub battle_id: [u8; 16],
+
+    pub player_a: Pubkey,
+    pub player_b: Pubkey,
+
+    pub health_a: u8,
+    pub health_b: u8,
+
+    pub player_a_x: i16,
+    pub player_a_y: i16,
+
+    pub player_b_x: i16,
+    pub player_b_y: i16,
+
+    // pub phase: u8, // running/finished
+
+    pub tick: u32,
+    pub bump: u8,
+}
 
 #[error_code]
 pub enum MyError {
@@ -45,4 +67,13 @@ pub enum MyError {
     AccountNotPlayer,
     #[msg("Match is concluded")]
     BattleConcluded,
+    #[msg("Player Mismatch")]
+    InvalidPlayer,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, PartialEq, InitSpace)]
+pub enum GameActions {
+    Move { x: i16, y: i16 },
+    Attack { damage: u8 },
+    Heal { amount: u8 },
 }
