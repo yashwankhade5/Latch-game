@@ -13,7 +13,8 @@ pub struct ClaimTimeOut<'info> {
     #[account(
         mut,
         seeds = [b"battle_state", battle_id.as_ref()],
-        bump
+        bump,
+        close = claimant,
     )]
     pub battle_state: Account<'info, BattleState>,
 
@@ -61,8 +62,12 @@ impl<'info> ClaimTimeOut<'info> {
         )
         .with_signer(signer_seeds);
 
-        transfer(cpi_context, self.battle_state.wager_lamports)?;
-        
+         if self.player_a.key() == self.battle_state.player_a && self.battle_state.status==BattleStatus::Ready {
+                    transfer(cpi_context, self.vault.lamports()-self.battle_state.wager_lamports)?;
+                } else if self.battle_state.status ==BattleStatus::Waiting {
+                    transfer(cpi_context, self.vault.lamports())?;
+                }
+
         // Refund player_b only if battle is Ready
         if self.battle_state.status == BattleStatus::Ready {
             if let Some(player_b) = &self.player_b {
@@ -74,11 +79,14 @@ impl<'info> ClaimTimeOut<'info> {
                     },
                 )
                 .with_signer(signer_seeds);
-
-                transfer(cpi_ctx, self.battle_state.wager_lamports)?;
+                if player_b.key() == self.battle_state.player_a {
+                    transfer(cpi_ctx, self.vault.lamports())?;
+                } else {
+                    transfer(cpi_ctx, self.battle_state.wager_lamports)?;
+                }
             }
         }
-        
+
         self.battle_state.status = BattleStatus::Refunded;
 
         msg!("claim timeout");

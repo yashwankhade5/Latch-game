@@ -16,7 +16,7 @@ pub struct SettleBattle<'info> {
     #[account(
         mut,
         seeds = [b"battle_state", battle_id.as_ref()],
-        bump
+        bump,close=winner
     )]
     pub battle_state: Account<'info, BattleState>,
 
@@ -61,7 +61,7 @@ impl<'info> SettleBattle<'info> {
         )
         .with_signer(signer_seeds);
 
-        transfer(cpi_context, 2*self.battle_state.wager_lamports);
+        transfer(cpi_context, self.vault.lamports())?;
 
         msg!("Reward is given to winner");
 

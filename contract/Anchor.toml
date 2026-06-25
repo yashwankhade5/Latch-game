@@ -5,11 +5,11 @@ package_manager = "yarn"
 resolution = true
 skip-lint = false
 
-[programs.localnet]
-contract = "4FJan3Nun52hmTp1JGFcLMZ3LHmp9pNDehWW91GKnsvD"
+[programs.devnet]
+contract = "3KHoPC385ac4PvyMZ9cjMh18nb796BFcVMtLqwoBqaFt"
 
 [provider]
-cluster = "localnet"
+cluster = "devnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]

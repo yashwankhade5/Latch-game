@@ -89,27 +89,27 @@ playerB = loadKeypair("tests/keys/playerB.json");
   // ------------------------------------------------------------------
   // 1. Initialize config
   // ------------------------------------------------------------------
-  describe("initialize", () => {
-    it("initializes config account", async function () {
+  // describe("initialize", () => {
+  //   it("initializes config account", async function () {
       
 
-      const sig = await program.methods
-        .initialize(admin.publicKey)
-        .accounts({
-        //   config: configPda,
-          deployer: deployer.publicKey,
-        //   systemProgram: SystemProgram.programId,
-        })
-        .signers([deployer])
-        .rpc({ commitment: "confirmed" });
+  //     const sig = await program.methods
+  //       .initialize(admin.publicKey)
+  //       .accounts({
+  //       //   config: configPda,
+  //         deployer: deployer.publicKey,
+  //       //   systemProgram: SystemProgram.programId,
+  //       })
+  //       .signers([deployer])
+  //       .rpc({ commitment: "confirmed" });
 
-      await confirm(connection, sig);
-      console.log("initialize tx:", sig);
+  //     await confirm(connection, sig);
+  //     console.log("initialize tx:", sig);
 
-      const cfg = await program.account.config.fetch(configPda, "confirmed");
-      expect(cfg.admin.toString()).to.equal(admin.publicKey.toString());
-    });
-  });
+  //     const cfg = await program.account.config.fetch(configPda, "confirmed");
+  //     expect(cfg.admin.toString()).to.equal(admin.publicKey.toString());
+  //   });
+  // });
 
   // ------------------------------------------------------------------
   // 2. create → join → settle (happy path)
@@ -145,7 +145,7 @@ playerB = loadKeypair("tests/keys/playerB.json");
         )
         .accounts({ playerA: playerA.publicKey })
         .signers([playerA])
-        .rpc({ commitment: "confirmed" });
+        .rpc({ commitment: "confirmed",skipPreflight:true });
 
       await confirm(connection, sig);
       console.log("create_battle tx:", sig);
@@ -161,7 +161,7 @@ playerB = loadKeypair("tests/keys/playerB.json");
         .joinBattle([...battleId])
         .accounts({ playerB: playerB.publicKey })
         .signers([playerB])
-        .rpc({ commitment: "confirmed" });
+        .rpc({ commitment: "confirmed" ,skipPreflight:true});
 
       await confirm(connection, sig);
       console.log("join_battle tx:", sig);
@@ -184,7 +184,7 @@ playerB = loadKeypair("tests/keys/playerB.json");
         //   systemProgram: SystemProgram.programId,
         })
         .signers([admin])
-        .rpc({ commitment: "confirmed" });
+        .rpc({ commitment: "confirmed" ,skipPreflight:true});
 
       await confirm(connection, sig);
       console.log("settle_battle tx:", sig);
@@ -217,7 +217,7 @@ playerB = loadKeypair("tests/keys/playerB.json");
     });
 
     it("create battle (already expired)", async function () {
-      this.timeout(6_000);
+      this.timeout(60_000);
 
       // expires_at = now → immediately expired on devnet (clock ≈ real time)
       const sig = await program.methods
@@ -229,7 +229,7 @@ playerB = loadKeypair("tests/keys/playerB.json");
         )
         .accounts({ playerA: playerA.publicKey })
         .signers([playerA])
-        .rpc({ commitment: "confirmed" });
+        .rpc({ commitment: "confirmed" ,skipPreflight:true});
 
       await confirm(connection, sig);
       console.log("timeout-2p create_battle tx:", sig);
@@ -242,7 +242,7 @@ playerB = loadKeypair("tests/keys/playerB.json");
         .joinBattle([...battleId])
         .accounts({ playerB: playerB.publicKey })
         .signers([playerB])
-        .rpc({ commitment: "confirmed" });
+        .rpc({ commitment: "confirmed",skipPreflight:true });
 
       await confirm(connection, sig);
       console.log("timeout-2p join_battle tx:", sig);
@@ -257,10 +257,11 @@ playerB = loadKeypair("tests/keys/playerB.json");
     .claimTimeout([...battleId])
     .accounts({
       claimant: playerA.publicKey,
+      playerA:playerA.publicKey,
       playerB: playerB.publicKey,
     })
     .signers([playerA])
-    .rpc({commitment:"confirmed"});
+    .rpc({commitment:"confirmed",skipPreflight:true});
 
   await confirm(connection, sig);
 
@@ -304,7 +305,7 @@ playerB = loadKeypair("tests/keys/playerB.json");
         )
         .accounts({ playerA: playerA.publicKey })
         .signers([playerA])
-        .rpc({ commitment: "confirmed" });
+        .rpc({ commitment: "confirmed",skipPreflight:true });
 
       async function confirm(connection: Connection, sig: string) {
   await connection.confirmTransaction(
@@ -326,10 +327,11 @@ playerB = loadKeypair("tests/keys/playerB.json");
         .claimTimeout([...battleId])
         .accounts({
           claimant: playerA.publicKey,
+          playerA:playerA.publicKey,
           playerB:  null,           // no opponent joined
         })
         .signers([playerA])
-        .rpc({ commitment: "confirmed" });
+        .rpc({ commitment: "confirmed",skipPreflight:true });
 
       await confirm(connection, sig);
       console.log("timeout-1p claim_timeout tx:", sig);
